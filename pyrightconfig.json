@@ -1,0 +1,6 @@
+{
+  "include": ["src", "tests", "scripts", "main.py"],
+  "extraPaths": ["src"],
+  "reportMissingImports": true,
+  "reportMissingTypeStubs": false
+}

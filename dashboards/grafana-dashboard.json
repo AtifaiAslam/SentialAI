@@ -1,0 +1,23 @@
+{
+  "title": "SentinelAI Overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Request Volume",
+      "targets": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Inference Latency",
+      "targets": []
+    },
+    {
+      "type": "stat",
+      "title": "Error Rate",
+      "targets": []
+    }
+  ]
+}

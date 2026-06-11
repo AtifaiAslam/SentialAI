@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelAI Command Deck</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --bg-soft: #111824;
+      --panel: rgba(16, 24, 34, 0.84);
+      --panel-strong: rgba(9, 14, 21, 0.95);
+      --text: #e8eef7;
+      --muted: #8ea2b8;
+      --line: rgba(143, 180, 214, 0.18);
+      --accent: #9bff57;
+      --accent-2: #ffb347;
+      --accent-3: #7bdff2;
+      --danger: #ff5c7a;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      --radius: 24px;
+      --radius-sm: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top left, rgba(155, 255, 87, 0.15), transparent 22%),
+        radial-gradient(circle at 85% 10%, rgba(123, 223, 242, 0.16), transparent 20%),
+        radial-gradient(circle at 50% 100%, rgba(255, 179, 71, 0.12), transparent 25%),
+        linear-gradient(135deg, #080b10 0%, #0b1118 42%, #111722 100%);
+      color: var(--text);
+      font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.72), transparent 92%);
+      opacity: 0.45;
+    }
+
+    .wrap {
+      position: relative;
+      width: min(1400px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .banner, .deck, .panel, .stat, .log, .chart, .metric {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .banner {
+      border-radius: 34px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      min-height: 240px;
+      isolation: isolate;
+    }
+
+    .banner::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto auto;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(155,255,87,0.24), transparent 62%);
+      transform: rotate(17deg);
+      z-index: -1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(155, 255, 87, 0.12);
+      color: #d8ffbf;
+      border: 1px solid rgba(155, 255, 87, 0.26);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hero h1 {
+      margin: 18px 0 8px;
+      font-size: clamp(42px, 6vw, 86px);
+      line-height: 0.94;
+      letter-spacing: -0.08em;
+      text-transform: uppercase;
+      max-width: 10ch;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .chip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .chip span:first-child {
+      color: #dce7f7;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .chip strong {
+      font-size: 18px;
+      letter-spacing: -0.04em;
+    }
+
+    .status-panel {
+      border-radius: 34px;
+      padding: 24px;
+      background: linear-gradient(160deg, rgba(17, 24, 36, 0.95), rgba(7, 12, 18, 0.98));
+      display: grid;
+      gap: 14px;
+      align-content: space-between;
+    }
+
+    .status-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(155,255,87,0.08), rgba(255,255,255,0.03));
+      border: 1px solid rgba(155,255,87,0.16);
+    }
+
+    .status-card h2,
+    .panel h3,
+    .deck h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #dce7f7;
+    }
+
+    .status-card strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .status-card p,
+    .small {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .deck {
+      border-radius: 28px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      border-radius: 22px;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      min-height: 122px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric::after {
+      content: "";
+      position: absolute;
+      inset: auto -30px -50px auto;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(123,223,242,0.28), transparent 68%);
+    }
+
+    .metric b {
+      display: block;
+      font-size: 30px;
+      letter-spacing: -0.08em;
+      margin: 8px 0 6px;
+    }
+
+    .metric em {
+      font-style: normal;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      border-radius: 30px;
+      padding: 22px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(155,255,87,0.45), transparent);
+    }
+
+    .insight-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .insight {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .insight span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .insight strong {
+      font-size: 18px;
+      letter-spacing: -0.05em;
+    }
+
+    .bar-track {
+      width: 180px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      flex: none;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .chart {
+      border-radius: 26px;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    }
+
+    .chart canvas {
+      width: 100%;
+      height: 180px;
+      display: block;
+      margin-top: 14px;
+      background: linear-gradient(180deg, rgba(9, 14, 21, 0.2), rgba(9, 14, 21, 0.06));
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .log {
+      border-radius: 26px;
+      padding: 18px;
+      margin-top: 18px;
+      background: rgba(9, 14, 21, 0.9);
+    }
+
+    .log pre {
+      margin: 14px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #b8c7da;
+      font-size: 12px;
+      line-height: 1.7;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 220px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin-top: 18px;
+      padding: 18px 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(155,255,87,0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(155,255,87,0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(155,255,87,0); }
+      100% { box-shadow: 0 0 0 0 rgba(155,255,87,0); }
+    }
+
+    .floating-tag {
+      position: absolute;
+      right: 22px;
+      top: 22px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 12px;
+      color: #dce7f7;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1100px) {
+      .hero,
+      .grid,
+      .charts,
+      .deck {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .wrap { width: min(100vw - 20px, 1400px); }
+      .hero h1 { max-width: none; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <article class="banner">
+        <div class="eyebrow"><span class="pulse"></span> SentinelAI Command Deck</div>
+        <div class="floating-tag">Live Intelligence</div>
+        <h1>Sentiment, emotion, and language at a glance.</h1>
+        <p>
+          A dashboard for the SentinelAI platform with a sharper visual language: editorial typography,
+          asymmetric layout, luminous accents, and a command-center feel instead of a standard SaaS card grid.
+        </p>
+        <div class="hero-grid">
+          <div class="chip"><span>Primary mode</span><strong>Multilingual AI inference</strong></div>
+          <div class="chip"><span>Delivery style</span><strong>Brutalist + glass + neon</strong></div>
+          <div class="chip"><span>Latency target</span><strong>&lt;150ms warm path</strong></div>
+          <div class="chip"><span>Cache goal</span><strong>&lt;50ms served hits</strong></div>
+        </div>
+      </article>
+
+      <aside class="status-panel">
+        <div class="status-card">
+          <h2>System status</h2>
+          <strong id="systemStatus">Loading</strong>
+          <p id="systemDetail">Fetching live state from the API and falling back to local mock data if unavailable.</p>
+        </div>
+        <div class="status-card">
+          <h2>Model surface</h2>
+          <strong id="modelName">SentinelAI</strong>
+          <p id="modelDetail">Waiting for model metadata and supported language list.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="deck" id="metricDeck"></section>
+
+    <section class="grid">
+      <article class="panel">
+        <h3>Operational insights</h3>
+        <p class="small">A quick read on live usage, cache posture, and model behavior.</p>
+        <div class="insight-list" id="insightList"></div>
+      </article>
+
+      <article class="panel">
+        <h3>Language and sentiment shape</h3>
+        <p class="small">Compact summaries from the analytics endpoint.</p>
+        <div class="insight-list" id="trendList"></div>
+      </article>
+    </section>
+
+    <section class="charts">
+      <article class="chart">
+        <h3>Sentiment distribution</h3>
+        <canvas id="sentimentChart" width="480" height="220"></canvas>
+      </article>
+      <article class="chart">
+        <h3>Language distribution</h3>
+        <canvas id="languageChart" width="480" height="220"></canvas>
+      </article>
+      <article class="chart">
+        <h3>Emotion distribution</h3>
+        <canvas id="emotionChart" width="480" height="220"></canvas>
+      </article>
+    </section>
+
+    <section class="log">
+      <h3>Sample intelligence payload</h3>
+      <p class="small">The dashboard can also show a live prediction preview or a fallback response.</p>
+      <pre id="payloadView">Loading...</pre>
+    </section>
+
+    <div class="footer">
+      <div>SentinelAI HTML dashboard · designed for GitHub demos, local review, and portfolio walkthroughs.</div>
+      <div id="lastUpdated">Last updated: loading...</div>
+    </div>
+  </div>
+
+  <script>
+    const fallback = {
+      systemStatus: {
+        status: "operational",
+        environment: "local-demo",
+        cache: "redis://degraded-fallback",
+        database: "postgresql://demo",
+        mlflow: "http://localhost:5000"
+      },
+      modelInfo: {
+        name: "SentinelAI Multilingual Intelligence",
+        version: "sentinelai-multilingual-v0",
+        architecture: "XLM-RoBERTa + SentenceTransformers + heuristic fallback",
+        supported_languages: ["en", "hi", "es", "fr", "de", "ar"],
+        capabilities: ["sentiment", "emotion", "language", "aspect-based sentiment", "explainability"]
+      },
+      analytics: {
+        sentiment_trends: { positive: 124, negative: 42, neutral: 311 },
+        language_trends: { en: 280, es: 50, fr: 18, de: 11, hi: 32, ar: 7 },
+        emotion_trends: { joy: 102, anger: 19, sadness: 24, fear: 11, surprise: 27, neutral: 294 },
+        request_volume: 538,
+        model_version: "sentinelai-multilingual-v0"
+      },
+      metrics: {
+        requests_total: 538,
+        cache_hit_rate: 0.87,
+        inference_latency_ms: 118,
+        error_rate: 0.6
+      },
+      preview: {
+        text: "The food was amazing but the service was terrible.",
+        language: "en",
+        sentiment: "neutral",
+        emotion: "neutral",
+        aspects: { food: "neutral", service: "neutral" },
+        keywords: ["food", "amazing", "service", "terrible"],
+        explanations: {
+          important_keywords: ["food", "amazing", "service", "terrible"],
+          attention_map: { food: 1, amazing: 0.9, service: 0.8, terrible: 0.7 }
+        },
+        cached: false,
+        model_version: "sentinelai-multilingual-v0"
+      }
+    };
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(url + " -> " + res.status);
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("text/plain")) return { raw: await res.text() };
+      return res.json();
+    }
+
+    function renderDeck(metrics) {
+      const deck = document.getElementById("metricDeck");
+      deck.innerHTML = "";
+      const tiles = [
+        { label: "Requests", value: metrics.requests_total ?? metrics.request_volume ?? 0, note: "Total platform throughput" },
+        { label: "Cache hit rate", value: `${Math.round((metrics.cache_hit_rate ?? 0) * 100)}%`, note: "Redis fast-path efficiency" },
+        { label: "Latency", value: `${metrics.inference_latency_ms ?? 0} ms`, note: "Observed inference duration" },
+        { label: "Error rate", value: `${metrics.error_rate ?? 0}%`, note: "Observed error envelope" },
+      ];
+      for (const tile of tiles) {
+        const el = document.createElement("div");
+        el.className = "metric";
+        el.innerHTML = `<em>${tile.label}</em><b>${tile.value}</b><div class="small">${tile.note}</div>`;
+        deck.appendChild(el);
+      }
+    }
+
+    function renderInsightList(analytics) {
+      const list = document.getElementById("insightList");
+      const trends = analytics.sentiment_trends || {};
+      const total = Object.values(trends).reduce((sum, value) => sum + Number(value || 0), 0) || 1;
+      const order = ["positive", "negative", "neutral"];
+      list.innerHTML = order.map((key) => {
+        const value = Number(trends[key] || 0);
+        const pct = Math.round((value / total) * 100);
+        return `
+          <div class="insight">
+            <div>
+              <strong>${key}</strong>
+              <span>${value} samples · ${pct}% share</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTrendList(analytics) {
+      const list = document.getElementById("trendList");
+      const languageEntries = Object.entries(analytics.language_trends || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const emotionEntries = Object.entries(analytics.emotion_trends || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const rows = [
+        ...languageEntries.map(([key, value]) => ({ label: `lang:${key}`, value })),
+        ...emotionEntries.map(([key, value]) => ({ label: `emo:${key}`, value })),
+      ];
+      const max = Math.max(...rows.map((row) => Number(row.value || 0)), 1);
+      list.innerHTML = rows.map((row) => {
+        const pct = Math.round((Number(row.value || 0) / max) * 100);
+        return `
+          <div class="insight">
+            <div>
+              <strong>${row.label}</strong>
+              <span>${row.value} occurrences</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function drawBarChart(canvas, data, accentA, accentB) {
+      const ctx = canvas.getContext("2d");
+      const width = canvas.width;
+      const height = canvas.height;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "rgba(255,255,255,0.03)";
+      ctx.fillRect(0, 0, width, height);
+
+      const entries = Object.entries(data || {});
+      const max = Math.max(...entries.map(([, value]) => Number(value || 0)), 1);
+      const padding = 24;
+      const chartWidth = width - padding * 2;
+      const chartHeight = height - padding * 2;
+      const gap = 12;
+      const barWidth = (chartWidth - gap * (entries.length - 1)) / entries.length;
+
+      entries.forEach(([label, value], index) => {
+        const x = padding + index * (barWidth + gap);
+        const barHeight = (Number(value || 0) / max) * (chartHeight - 30);
+        const y = height - padding - barHeight;
+
+        const gradient = ctx.createLinearGradient(0, y, 0, height - padding);
+        gradient.addColorStop(0, accentA);
+        gradient.addColorStop(1, accentB);
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x, y, barWidth, barHeight);
+
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.font = "12px Segoe UI, sans-serif";
+        ctx.fillText(label.slice(0, 6), x, height - 8);
+        ctx.fillStyle = "rgba(255,255,255,0.54)";
+        ctx.fillText(String(value), x, y - 6);
+      });
+    }
+
+    function prettyJson(value) {
+      return JSON.stringify(value, null, 2);
+    }
+
+    async function init() {
+      let analytics = fallback.analytics;
+      let systemStatus = fallback.systemStatus;
+      let modelInfo = fallback.modelInfo;
+      let metrics = fallback.metrics;
+      let preview = fallback.preview;
+
+      try { analytics = await fetchJson("/api/v1/analytics"); } catch (_) {}
+      try { systemStatus = await fetchJson("/api/v1/system-status"); } catch (_) {}
+      try { modelInfo = await fetchJson("/api/v1/model-info"); } catch (_) {}
+      try {
+        const response = await fetchJson("/api/v1/metrics");
+        if (response?.raw) {
+          metrics.raw = response.raw;
+        }
+      } catch (_) {}
+
+      renderDeck(metrics);
+      renderInsightList(analytics);
+      renderTrendList(analytics);
+
+      drawBarChart(document.getElementById("sentimentChart"), analytics.sentiment_trends, "rgba(155,255,87,0.95)", "rgba(123,223,242,0.7)");
+      drawBarChart(document.getElementById("languageChart"), analytics.language_trends, "rgba(255,179,71,0.95)", "rgba(155,255,87,0.7)");
+      drawBarChart(document.getElementById("emotionChart"), analytics.emotion_trends, "rgba(123,223,242,0.95)", "rgba(255,92,122,0.75)");
+
+      document.getElementById("systemStatus").textContent = systemStatus.status || "unknown";
+      document.getElementById("systemDetail").textContent = `Environment: ${systemStatus.environment || "n/a"} · Cache: ${systemStatus.cache || "n/a"} · DB: ${systemStatus.database || "n/a"}`;
+      document.getElementById("modelName").textContent = modelInfo.name || "SentinelAI";
+      document.getElementById("modelDetail").textContent = `${modelInfo.version || "unknown"} · ${Array.isArray(modelInfo.supported_languages) ? modelInfo.supported_languages.join(", ") : "languages unavailable"}`;
+      document.getElementById("payloadView").textContent = prettyJson(preview);
+      document.getElementById("lastUpdated").textContent = `Last updated: ${new Date().toLocaleString()}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>

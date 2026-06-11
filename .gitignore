@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+.env
+.mypy_cache/
+.ruff_cache/
+*.pyc
+artifacts/
+mlruns/
